@@ -9,9 +9,9 @@
 namespace Tops\sys;
 
 
-use Exception;
 class TPath
 {
+    const SECURE_DIRECTORY = 'pnutsecurity';
     const dont_normalize = false;
     const normalize_with_exception = 1;
     const normalize_no_exception = 2;
@@ -63,9 +63,6 @@ class TPath
         return $path;
     }
 
-    /**
-     * @throws Exception
-     */
     private static function getPaths($offset = false)
     {
         if (empty(self::$fileRoot)) {
@@ -137,7 +134,7 @@ class TPath
         $real = realpath($path);
         if ($real === false) {
             if ($throwException) {
-                throw new Exception("Path not found: '$path'");
+                throw new \Exception("Path not found: '$path'");
             }
             return false;
         }
@@ -271,7 +268,7 @@ class TPath
     }
 
     /**
-     * @throws Exception
+     * @throws \Exception
      */
     public static function getDocumentRoot() : string
     {
@@ -282,10 +279,10 @@ class TPath
         if (empty($path)) {
             $path = __DIR__;
             while($path !== false) {
-                if (file_exists("$path/index.php")) {
+                if (file_exists($path. DIRECTORY_SEPARATOR. 'index.php')) {
                     break;
                 }
-                $path = realpath($path.'/..');
+                $path = realpath($path. DIRECTORY_SEPARATOR.'..');
             }
         }
         return self::normalize($path);
@@ -303,5 +300,36 @@ class TPath
     public static function filePathExists($path) {
         $dir = self::fromDocumentRoot(dirname($path));
         return is_dir(self::fromDocumentRoot($dir));
+    }
+    public static function getDocumentParent() {
+        $result = self::getDocumentRoot();
+        if ($result) {
+            $result = realpath($result . DIRECTORY_SEPARATOR. '..');
+            if ($result !== false) {
+                return self::normalize($result,self::normalize_no_exception);
+            }
+        }
+        return $result;
+    }
+    public static function getSecureDirectory() : string | false {
+        if (defined('PNUT_SECURE_PATH')) {
+            return realpath( PNUT_SECURE_PATH.'/'.self::SECURE_DIRECTORY);
+        }
+        else {
+        $dir = self::getDocumentParent();
+        $result = $dir.'/'.self::SECURE_DIRECTORY;
+            if (is_dir($result)) {
+                return $result;
+            }
+            $dir = realpath($dir . DIRECTORY_SEPARATOR. '..');
+            if ($dir === false) {
+                return false;
+            }
+            $result = $dir.DIRECTORY_SEPARATOR.self::SECURE_DIRECTORY;
+            if (is_dir($result)) {
+                return $result;
+            }
+            return false;
+        }
     }
 }

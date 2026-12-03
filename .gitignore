@@ -1,5 +1,7 @@
 **/node_modules/
 /vendor/
+/pnutsecurity/
+/deployment/
 /node_modules/
 /temp/
 /novcs/

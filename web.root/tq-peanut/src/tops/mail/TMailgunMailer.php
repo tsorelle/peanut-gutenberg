@@ -53,7 +53,9 @@ class TMailgunMailer implements IMailer
     private function logSendResult($domain,$parameters,$result) {
         $entry = new \stdClass();
         $entry->domain = $domain;
-        $entry->time = date(DATE_ISO8601);
+        $entry->time = date(DATE_ISO8601); // "Y-m-d\TH:i:sO"
+        //todo: test if DATE_ATOM works
+        // $entry->time = date(DATE_ATOM); // "Y-m-d\TH:i:sP"
         $entry->result = $result;
 
         if (array_key_exists('to',$parameters)) {
@@ -89,10 +91,10 @@ class TMailgunMailer implements IMailer
             $this->settingsError = $mailgunSettings->error;
             return false;
         }
-        if (empty($mailgunSettings->apikey)) {
+/*        if (empty($mailgunSettings->apikey)) {
             $this->settingsError = 'No apikey in mailgun settings';
             return false;
-        }
+        }*/
 
         $this->sendOptions = [];
         $options = $mailgunSettings->options;

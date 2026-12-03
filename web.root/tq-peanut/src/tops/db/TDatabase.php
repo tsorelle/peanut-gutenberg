@@ -23,7 +23,6 @@ class TDatabase
 
     private static function getDbConfiguration()
     {
-
         if (empty(self::$dbconfig)) {
             self::$defaultDbName = 'database';
             $configPath = TPath::getConfigPath() . 'database.ini';
@@ -33,30 +32,46 @@ class TDatabase
             else {
                 $ini = parse_ini_file($configPath, true);
                 if ($ini === false) {
-                    throw new \Exception("No database configuration file: '$configPath'");
+                    throw new \Exception("Invalid database configuration file: '$configPath'");
                 }
-                $keys = array_keys($ini);
-                foreach ($keys as $key) {
-                    $settings = $ini[$key];
-                    if ($key == 'settings') {
-                        self::$defaultDbName = empty($settings['default']) ? 'database' : $settings['default'];
-                        self::$errorMode = isset($settings['errormode']) ? $settings['errormode'] : PDO::ERRMODE_EXCEPTION;
+                $settings = $ini['settings'] ?? [];
+                self::$defaultDbName = empty($settings['default']) ? 'database' : $settings['default'];
+                self::$errorMode = isset($settings['errormode']) ? $settings['errormode'] : PDO::ERRMODE_EXCEPTION;
+
+                $secureName = $settings['secure'] ?? null;
+                if (!empty($secureName)) {
+                    $securePath = TPath::getSecureDirectory();
+                    if ($securePath) {
+                        $securePath .= '/database/' . $secureName . '.ini';
+                        if (file_exists($securePath)) {
+                            $ini = parse_ini_file($securePath, true);
+                            if ($ini == false) {
+                                throw new \Exception("Invalid database configuration file: '$securePath'");
+                            }
+                        }
                     }
-                    else if ($key == 'alias') {
+                }
+
+                // $keys = array_keys($ini);
+                foreach ($ini as $key => $values) {
+                    if ($key == 'settings') {
+                        continue;
+                    }
+                    if ($key == 'alias') {
                         self::$aliases = $settings;
                     } else {
-                        if (empty($settings['database']) ||
-                            empty($settings['user']) ||
-                            empty($settings['pwd'])
+                        if (empty($values['database']) ||
+                            empty($values['user']) ||
+                            empty($values['pwd'])
                         ) {
                             throw new \Exception("Incomplete database configuration in database.ini, section:$key");
                         }
-                        $charSet = empty($settings['charset']) ? 'UTF8' : $settings['charset'];
-                        $server = empty($settings['server']) ? 'localhost' : $settings['server'];
-                        $dbname = $settings['database'];
+                        $charSet = empty($values['charset']) ? 'UTF8' : $settings['charset'];
+                        $server = empty($values['server']) ? 'localhost' : $settings['server'];
+                        $dbname = $values['database'];
                         $params = new \stdClass();
-                        $params->user = $settings['user'];
-                        $params->pwd = $settings["pwd"];
+                        $params->user = $values['user'];
+                        $params->pwd = $values["pwd"];
                         $params->dsn = "mysql:host=$server;dbname=$dbname;charset=$charSet";
                         self::$dbconfig[$key] = $params;
                     }
@@ -178,5 +193,6 @@ class TDatabase
         return false;
 
     }
+
 
 }

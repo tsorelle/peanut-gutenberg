@@ -28,7 +28,8 @@ class MailerTest extends TestScript
     {
         $mailer = $this->getProvider();
         $className = get_class($mailer);
-        $provider = array_pop(explode('\\',$className));
+        $a = explode('\\',$className);
+        $provider = array_pop($a);
         $isMailgun = $provider == 'TMailgunMailer';
 
         print "Testing $provider mailer ...\n";
@@ -43,8 +44,8 @@ class MailerTest extends TestScript
             'html');
         // $message->addRecipient('webadmin@austinquakers.org','Terry');
         // $message->addRecipient('tls@2quakers.net','Terry');
-        // $message->addRecipient('terry.sorelle@outlook.com','Terry');
-        $message->addRecipient('terry.sorelle@gmail.com','Terry');
+        $message->addRecipient('terry.sorelle@outlook.com','Terry');
+        // $message->addRecipient('terry.sorelle@gmail.com','Terry');
         // $message->addRecipient('testing.webhook.bounce@2quakers.net','Terry');
 //        print "testing bounce.\n";
         if ($isMailgun) {

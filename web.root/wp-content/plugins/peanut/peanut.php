@@ -24,26 +24,6 @@ function initializePeanut() {
     if (class_exists('Peanut\Bootstrap',false)) {
         return true; // already initialized
     }
-    // error_log("initializePeanut");
-/*    if (!empty($_SERVER['REQUEST_URI'])) {
-        $reqExtension = strtolower( pathinfo($_SERVER['REQUEST_URI'], PATHINFO_EXTENSION));
-        $p = strpos($reqExtension, '?');
-        if ($p !== false) {
-            $reqExtension = substr($reqExtension, 0, $p);
-        }
-        if (!(empty($reqExtension) || $reqExtension == 'js' || $reqExtension == 'php')) {
-            // skip peanut initializations for images etc.
-            return true;
-        }
-    }*/
-    if (!empty($_SERVER['REQUEST_URI'])) {
-        $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '';
-        $reqExtension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-        if (!(empty($reqExtension) || $reqExtension === 'js' || $reqExtension === 'php')) {
-            // skip peanut initializations for images etc.
-            return true;
-        }
-    }
 
     $peanutSystemLocation = 'docroot';// $peanutSystemLocation = 'module';
 
@@ -59,8 +39,23 @@ function initializePeanut() {
     return class_exists('Tops\sys\TSession');
 }
 
+function isPeanutRequest() {
+    // error_log("initializePeanut");
+    if (!empty($_SERVER['REQUEST_URI'])) {
+        $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '';
+        $reqExtension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        if (!(empty($reqExtension) || $reqExtension === 'js' || $reqExtension === 'php')) {
+            // skip peanut initializations for images etc.
+            return false;
+        }
+    }
+    return true;
+}
 add_action( 'init', 'peanut_initialize' );
 function peanut_initialize() {
+    if (!isPeanutRequest()) {
+        return;
+    }
     if (!initializePeanut()) {
         error_log('Peanut initialization failed');
         return;
@@ -329,3 +324,18 @@ add_action( 'deleted_user', function( $user_id, $reassign, $user ) {
     }
 }, 10, 3 );
 
+add_action( 'publish_post', function( $post_id, $post ) {
+    // Fires whether it came from pending review or admin publishing directly
+    \Peanut\WordpressTools\WpNotificationManager::AddPost($post_id);
+}, 10, 2 );
+
+add_action( 'comment_post', function( $comment_id, $comment_approved, $comment_data ) {
+    if ( $comment_approved === 1 ) {
+        // Immediately visible — no moderation needed (e.g. trusted/logged-in commenter)
+        \Peanut\WordpressTools\WpNotificationManager::AddComment($comment_id);
+    }
+}, 10, 3 );
+
+add_action( 'comment_unapproved_to_approved', function( $comment ) {
+    \Peanut\WordpressTools\WpNotificationManager::AddComment($comment->comment_ID);
+} );

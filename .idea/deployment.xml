@@ -2,10 +2,17 @@
 <project version="4">
   <component name="PublishConfigData" serverName="gutenberg.2quakers.net" remoteFilesAllowedToDisappearOnAutoupload="false">
     <serverData>
+      <paths name="2quakers.net-root">
+        <serverdata>
+          <mappings>
+            <mapping local="$PROJECT_DIR$" web="/" />
+          </mappings>
+        </serverdata>
+      </paths>
       <paths name="gutenberg.2quakers.net">
         <serverdata>
           <mappings>
-            <mapping deploy="/gutenberg.2quakers.net" local="$PROJECT_DIR$/web.root" web="/" />
+            <mapping deploy="/" local="$PROJECT_DIR$/web.root" web="/" />
             <mapping local="" />
           </mappings>
         </serverdata>

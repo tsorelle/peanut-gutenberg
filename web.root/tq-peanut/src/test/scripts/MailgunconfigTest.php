@@ -19,24 +19,12 @@ class MailgunconfigTest extends TestScript
         $mailgunSettings = TMailgunConfiguration::GetSettings();
         $actual = $mailgunSettings->sendEnabled;
         print $actual ? 'Enabled' : 'Disabled';
+        print "\nVerifing configuration security\n";
         $siteDomain = \Tops\sys\TWebSite::GetDomain();
         print " for $siteDomain\n";
-        switch ($siteDomain) {
-            case 'austinquakers.org' :
-                $expected = true;
-                break;
-            case 'staging.austinquakers.org' :
-                $expected = true;
-                break;
-            case 'testing.austinquakers.org' :
-                $expected = false;
-                break;
-            case 'local.austinquakers.org' :
-                $expected = true; // no effect since a different provider is in use.
-                break;
-            default :
-                $expected = true;
+        $this->assert(!empty($actual),'No mailgun settings found.');
+        foreach ($mailgunSettings->warnings as $warning) {
+            print 'WARNING: '.$warning."\n";
         }
-        $this->assert($actual === $expected,'Should be disabled');
     }
 }

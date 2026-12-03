@@ -167,11 +167,8 @@ class TMailgunLogs
             }
 
             $mgClient = Mailgun::create($mailgunSettings->apikey);
-            $domain = self::GetDomain('austinquakers.org');
-            // uncomment for local testing
-            // $domain = 'austinquakers.org';
+            $domain = $mailgunSettings->domain ?? null;
             $client = $mgClient->events();
-
 
             // Set initial parameters
             $today = new \DateTime();
@@ -184,7 +181,6 @@ class TMailgunLogs
             $parameters['ascending'] = 'yes';
             // $parameters['severty'] = 'temporary';
             // Fetch first page of results
-            // $client = $mgClient->httpClient();
             $mgResponse = $client->get($domain, $parameters);
 /*                [
                     // 'event' => 'delivered',
@@ -195,7 +191,7 @@ class TMailgunLogs
 
             $response->events = $mgResponse->getItems();
 
-            /*
+            /*  Multi page example
             // Store result
                         $events = array_merge($events, $response->http_response_body->items);
 

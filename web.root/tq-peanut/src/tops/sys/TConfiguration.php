@@ -232,4 +232,18 @@ class TConfiguration
         }
         return self::getValue($key, $section, $default);
     }
+
+    public static function GetSecureSettings($fileName)
+    {
+        $securePath = TPath::getSecureDirectory();
+        if ($securePath === false) {
+            return false;
+        }
+        $filePath = $securePath.DIRECTORY_SEPARATOR.$fileName;
+        if (file_exists($filePath)) {
+            $secureConfig = TIniSettings::Create($fileName,$securePath);
+            return $secureConfig;
+        }
+        return false;
+    }
 }
